@@ -31,6 +31,7 @@ public class FormularioEquipoFragment extends Fragment {
     private FragmentFormularioEquipoBinding b;
     private EquipoDao equipoDao;
     private PersonaDao personaDao;
+    private com.club.deportivo.util.SessionManager sesion;
     private int idEquipo = 0;
     private Equipo original;
     private Persona delegadoSeleccionado;
@@ -46,6 +47,7 @@ public class FormularioEquipoFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         equipoDao = new EquipoDao(requireContext());
         personaDao = new PersonaDao(requireContext());
+        sesion = new com.club.deportivo.util.SessionManager(requireContext());
 
         if (getArguments() != null) {
             idEquipo = getArguments().getInt(ARG_EQUIPO_ID, 0);
@@ -54,15 +56,37 @@ public class FormularioEquipoFragment extends Fragment {
         b.toolbar.setTitle(idEquipo == 0 ? R.string.equipo_nuevo : R.string.equipo_editar);
         b.toolbar.setNavigationOnClickListener(v -> NavHostFragment.findNavController(this).navigateUp());
 
-        b.etDelegado.setOnClickListener(v -> elegirDelegado());
+        boolean esDelegadoSolo = sesion.esDelegado() && !sesion.esAdmin();
+        if (esDelegadoSolo) {
+            b.etDelegado.setEnabled(false);
+            b.swEstadoEquipo.setEnabled(false);
+        } else {
+            b.etDelegado.setOnClickListener(v -> elegirDelegado());
+        }
         b.btnGuardar.setOnClickListener(v -> guardar());
 
         if (idEquipo != 0) {
             cargar();
+        } else if (esDelegadoSolo) {
+            // Asignar automáticamente la persona del delegado en sesión
+            AppExecutors.<Persona>ejecutar(this, () -> {
+                com.club.deportivo.data.UsuarioDao uDao = new com.club.deportivo.data.UsuarioDao(requireContext());
+                com.club.deportivo.model.Usuario u = uDao.obtener(sesion.getUsuarioId());
+                if (u != null && u.personaId != null) {
+                    return personaDao.obtener(u.personaId);
+                }
+                return null;
+            }, p -> {
+                if (p != null) {
+                    delegadoSeleccionado = p;
+                    b.etDelegado.setText(p.nombreCompleto() + " (" + p.dni + ")");
+                }
+            }, null);
         }
     }
 
     private void cargar() {
+        boolean esDelegadoSolo = sesion.esDelegado() && !sesion.esAdmin();
         AppExecutors.<Equipo>ejecutar(this, () -> equipoDao.obtener(idEquipo), eq -> {
             if (eq == null) {
                 Toast.makeText(requireContext(), R.string.error_no_encontrado, Toast.LENGTH_SHORT).show();
@@ -84,6 +108,19 @@ public class FormularioEquipoFragment extends Fragment {
                     if (p != null) {
                         delegadoSeleccionado = p;
                         b.etDelegado.setText(p.nombreCompleto() + " (" + p.dni + ")");
+
+                        // Verificar si un delegado está intentando editar un equipo que NO es suyo
+                        if (esDelegadoSolo) {
+                            com.club.deportivo.data.UsuarioDao uDao = new com.club.deportivo.data.UsuarioDao(requireContext());
+                            com.club.deportivo.model.Usuario u = uDao.obtener(sesion.getUsuarioId());
+                            if (u != null && u.personaId != null) {
+                                Persona miPersona = personaDao.obtener(u.personaId);
+                                if (miPersona == null || !eq.dniDelegado.equals(miPersona.dni)) {
+                                    Toast.makeText(requireContext(), "Solo puedes editar tu propio equipo", Toast.LENGTH_LONG).show();
+                                    NavHostFragment.findNavController(this).navigateUp();
+                                }
+                            }
+                        }
                     }
                 }, null);
             }

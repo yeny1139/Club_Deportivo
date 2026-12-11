@@ -116,10 +116,33 @@ public class DetalleEquipoFragment extends Fragment {
 
         FotoUtils.cargar(b.ivLogo, equipo.logotipoUrl, 128);
 
+        // Control estricto de edición: Admin o el Delegado dueño del equipo
+        boolean esMiEquipo = esMiEquipo(equipo);
+        MenuItem editar = b.toolbar.getMenu().findItem(R.id.action_editar);
+        MenuItem desactivar = b.toolbar.getMenu().findItem(R.id.action_desactivar);
+        if (editar != null) editar.setVisible(sesion.esAdmin() || esMiEquipo);
+        if (desactivar != null) {
+            desactivar.setVisible(sesion.esAdmin());
+            desactivar.setTitle("Cambiar Estado");
+        }
+
         boolean vacio = jugadores.isEmpty();
         b.tvVacioJugadores.setVisibility(vacio ? View.VISIBLE : View.GONE);
         b.rvJugadores.setVisibility(vacio ? View.GONE : View.VISIBLE);
         adapter.setLista(jugadores);
+    }
+
+    private boolean esMiEquipo(Equipo eq) {
+        if (eq == null || eq.dniDelegado == null) return false;
+        if (sesion.esAdmin()) return true;
+        if (!sesion.esDelegado()) return false;
+        com.club.deportivo.data.UsuarioDao usuarioDao = new com.club.deportivo.data.UsuarioDao(requireContext());
+        com.club.deportivo.model.Usuario u = usuarioDao.obtener(sesion.getUsuarioId());
+        if (u != null && u.personaId != null) {
+            Persona p = personaDao.obtener(u.personaId);
+            return p != null && eq.dniDelegado.equals(p.dni);
+        }
+        return false;
     }
 
     private boolean alElegirMenu(MenuItem item) {

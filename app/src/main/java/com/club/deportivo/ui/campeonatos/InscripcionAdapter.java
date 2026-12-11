@@ -18,10 +18,12 @@ import java.util.List;
 public class InscripcionAdapter extends RecyclerView.Adapter<InscripcionAdapter.VH> {
 
     public interface OnCancelarInscripcionClick { void alCancelar(InscripcionEquipo ie); }
+    public interface CanCancelChecker { boolean puedeCancelar(InscripcionEquipo ie); }
 
     private final List<InscripcionEquipo> lista = new ArrayList<>();
     private final OnCancelarInscripcionClick listener;
     private boolean puedeCancelar = true;
+    private CanCancelChecker checker;
 
     public InscripcionAdapter(OnCancelarInscripcionClick listener) {
         this.listener = listener;
@@ -29,6 +31,10 @@ public class InscripcionAdapter extends RecyclerView.Adapter<InscripcionAdapter.
 
     public void setPuedeCancelar(boolean puede) {
         this.puedeCancelar = puede;
+    }
+
+    public void setCanCancelChecker(CanCancelChecker checker) {
+        this.checker = checker;
     }
 
     public void setLista(List<InscripcionEquipo> nueva) {
@@ -70,7 +76,8 @@ public class InscripcionAdapter extends RecyclerView.Adapter<InscripcionAdapter.
 
             FotoUtils.cargar(b.ivLogo, ie.logotipoEquipo, 80);
 
-            b.btnCancelarInscripcion.setVisibility(puedeCancelar ? View.VISIBLE : View.GONE);
+            boolean puede = checker != null ? checker.puedeCancelar(ie) : puedeCancelar;
+            b.btnCancelarInscripcion.setVisibility(puede ? View.VISIBLE : View.GONE);
             b.btnCancelarInscripcion.setOnClickListener(v -> listener.alCancelar(ie));
         }
     }

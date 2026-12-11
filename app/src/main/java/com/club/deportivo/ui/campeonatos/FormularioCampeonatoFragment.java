@@ -38,6 +38,13 @@ public class FormularioCampeonatoFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        com.club.deportivo.util.SessionManager sesion = new com.club.deportivo.util.SessionManager(requireContext());
+        if (!sesion.esAdmin()) {
+            Toast.makeText(requireContext(), "Solo el Administrador puede crear o editar campeonatos", Toast.LENGTH_SHORT).show();
+            NavHostFragment.findNavController(this).navigateUp();
+            return;
+        }
+
         dao = new CampeonatoDao(requireContext());
         if (getArguments() != null) {
             idCampeonato = getArguments().getInt(ARG_CAMPEONATO_ID, 0);

@@ -41,8 +41,8 @@ public class ListaCampeonatosFragment extends Fragment {
         adapter = new CampeonatoAdapter(this::alTocarCampeonato);
         b.rvCampeonatos.setAdapter(adapter);
 
-        // Permisos para crear campeonato: Admin y Delegado
-        boolean puedeCrear = sesion.esAdmin() || sesion.esDelegado();
+        // Permisos para crear campeonato: Solo Administrador
+        boolean puedeCrear = sesion.esAdmin();
         b.fabNuevoCampeonato.setVisibility(puedeCrear ? View.VISIBLE : View.GONE);
         b.fabNuevoCampeonato.setOnClickListener(v -> {
             NavHostFragment.findNavController(this).navigate(R.id.formularioCampeonatoFragment);

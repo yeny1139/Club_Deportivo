@@ -16,11 +16,13 @@ import com.club.deportivo.R;
 import com.club.deportivo.data.CampeonatoDao;
 import com.club.deportivo.data.EquipoDao;
 import com.club.deportivo.data.InscripcionEquipoDao;
+import com.club.deportivo.data.PersonaDao;
 import com.club.deportivo.databinding.FragmentDetalleCampeonatoBinding;
 import com.club.deportivo.model.Campeonato;
 import com.club.deportivo.model.Equipo;
 import com.club.deportivo.model.EstadoCampeonato;
 import com.club.deportivo.model.InscripcionEquipo;
+import com.club.deportivo.model.Persona;
 import com.club.deportivo.util.AppExecutors;
 import com.club.deportivo.util.SessionManager;
 
@@ -35,15 +37,18 @@ public class DetalleCampeonatoFragment extends Fragment {
     private CampeonatoDao campeonatoDao;
     private EquipoDao equipoDao;
     private InscripcionEquipoDao inscripcionDao;
+    private PersonaDao personaDao;
     private SessionManager sesion;
 
     private int idCampeonato;
     private Campeonato campeonato;
+    private Integer miEquipoId = null;
     private InscripcionAdapter adapter;
 
     private static class Datos {
         Campeonato campeonato;
         List<InscripcionEquipo> inscripciones;
+        Integer miEquipoId;
     }
 
     @Override
@@ -58,6 +63,7 @@ public class DetalleCampeonatoFragment extends Fragment {
         campeonatoDao = new CampeonatoDao(requireContext());
         equipoDao = new EquipoDao(requireContext());
         inscripcionDao = new InscripcionEquipoDao(requireContext());
+        personaDao = new PersonaDao(requireContext());
         sesion = new SessionManager(requireContext());
 
         idCampeonato = requireArguments().getInt(ARG_CAMPEONATO_ID);
@@ -65,9 +71,15 @@ public class DetalleCampeonatoFragment extends Fragment {
         b.toolbar.setNavigationOnClickListener(v -> NavHostFragment.findNavController(this).navigateUp());
         b.toolbar.setOnMenuItemClickListener(this::alElegirMenu);
 
+        // Editar/Desactivar campeonato es exclusivo de ADMIN
+        MenuItem editar = b.toolbar.getMenu().findItem(R.id.action_editar);
+        MenuItem desactivar = b.toolbar.getMenu().findItem(R.id.action_desactivar);
+        if (editar != null) editar.setVisible(sesion.esAdmin());
+        if (desactivar != null) desactivar.setVisible(sesion.esAdmin());
+
         adapter = new InscripcionAdapter(this::confirmarCancelarInscripcion);
+        adapter.setCanCancelChecker(ie -> sesion.esAdmin() || (miEquipoId != null && ie.idEquipo == miEquipoId));
         boolean puedeGestionar = sesion.esAdmin() || sesion.esDelegado();
-        adapter.setPuedeCancelar(puedeGestionar);
         b.rvInscripciones.setAdapter(adapter);
 
         b.btnInscribirEquipo.setVisibility(puedeGestionar ? View.VISIBLE : View.GONE);
@@ -111,6 +123,19 @@ public class DetalleCampeonatoFragment extends Fragment {
             Datos d = new Datos();
             d.campeonato = campeonatoDao.obtener(idCampeonato);
             d.inscripciones = inscripcionDao.listarPorCampeonato(idCampeonato);
+            if (sesion.esDelegado() && !sesion.esAdmin()) {
+                com.club.deportivo.data.UsuarioDao uDao = new com.club.deportivo.data.UsuarioDao(requireContext());
+                com.club.deportivo.model.Usuario u = uDao.obtener(sesion.getUsuarioId());
+                if (u != null && u.personaId != null) {
+                    Persona p = personaDao.obtener(u.personaId);
+                    if (p != null && p.dni != null) {
+                        Equipo eq = equipoDao.obtenerPorDelegado(p.dni);
+                        if (eq != null) {
+                            d.miEquipoId = eq.idEquipo;
+                        }
+                    }
+                }
+            }
             return d;
         }, d -> {
             if (d.campeonato == null) {
@@ -119,6 +144,7 @@ public class DetalleCampeonatoFragment extends Fragment {
                 return;
             }
             campeonato = d.campeonato;
+            miEquipoId = d.miEquipoId;
             mostrar(d.inscripciones);
         }, e -> Toast.makeText(requireContext(), R.string.error_generico, Toast.LENGTH_SHORT).show());
     }
@@ -136,9 +162,23 @@ public class DetalleCampeonatoFragment extends Fragment {
     }
 
     private void mostrarDialogoInscribir() {
-        AppExecutors.<List<Equipo>>ejecutar(this, () -> equipoDao.listarActivos(), equiposActivos -> {
+        boolean esDelegadoSolo = sesion.esDelegado() && !sesion.esAdmin();
+        AppExecutors.<List<Equipo>>ejecutar(this, () -> {
+            if (esDelegadoSolo && miEquipoId != null) {
+                Equipo eq = equipoDao.obtener(miEquipoId);
+                List<Equipo> res = new ArrayList<>();
+                if (eq != null && eq.estado == com.club.deportivo.model.EstadoEquipo.ACTIVO) {
+                    res.add(eq);
+                }
+                return res;
+            }
+            return equipoDao.listarActivos();
+        }, equiposActivos -> {
             if (equiposActivos.isEmpty()) {
-                Toast.makeText(requireContext(), "No hay equipos activos disponibles para inscribir", Toast.LENGTH_LONG).show();
+                Toast.makeText(requireContext(),
+                        esDelegadoSolo ? "Aún no tienes un equipo activo registrado como delegado"
+                                       : "No hay equipos activos disponibles para inscribir",
+                        Toast.LENGTH_LONG).show();
                 return;
             }
             List<String> nombres = new ArrayList<>();
@@ -182,6 +222,13 @@ public class DetalleCampeonatoFragment extends Fragment {
     }
 
     private void confirmarCancelarInscripcion(InscripcionEquipo ie) {
+        boolean esAdmin = sesion.esAdmin();
+        boolean esMiEquipo = miEquipoId != null && ie.idEquipo == miEquipoId;
+        if (!esAdmin && !esMiEquipo) {
+            Toast.makeText(requireContext(), "Solo puedes cancelar la inscripción de tu propio equipo", Toast.LENGTH_LONG).show();
+            return;
+        }
+
         new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
                 .setTitle("Cancelar Inscripción")
                 .setMessage(getString(R.string.confirmar_cancelar_inscripcion, ie.nombreEquipo))

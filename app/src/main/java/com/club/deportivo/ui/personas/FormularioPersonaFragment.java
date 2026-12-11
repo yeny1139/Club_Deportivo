@@ -107,7 +107,35 @@ public class FormularioPersonaFragment extends Fragment {
 
     private void elegirEquipo() {
         com.club.deportivo.data.EquipoDao equipoDao = new com.club.deportivo.data.EquipoDao(requireContext());
-        AppExecutors.<List<com.club.deportivo.model.Equipo>>ejecutar(this, () -> equipoDao.listarActivos(), equipos -> {
+        boolean esDelegadoSolo = sesion.esDelegado() && !sesion.esAdmin();
+
+        AppExecutors.ejecutar(this, () -> {
+            if (esDelegadoSolo) {
+                com.club.deportivo.data.UsuarioDao usuarioDao = new com.club.deportivo.data.UsuarioDao(requireContext());
+                com.club.deportivo.model.Usuario u = usuarioDao.obtener(sesion.getUsuarioId());
+                if (u != null && u.personaId != null) {
+                    Persona p = dao.obtener(u.personaId);
+                    if (p != null && p.dni != null) {
+                        com.club.deportivo.model.Equipo eq = equipoDao.obtenerPorDelegado(p.dni);
+                        List<com.club.deportivo.model.Equipo> res = new ArrayList<>();
+                        if (eq != null && eq.estado == com.club.deportivo.model.EstadoEquipo.ACTIVO) {
+                            res.add(eq);
+                        }
+                        return res;
+                    }
+                }
+                return new ArrayList<com.club.deportivo.model.Equipo>();
+            } else {
+                return equipoDao.listarActivos();
+            }
+        }, equipos -> {
+            if (equipos.isEmpty()) {
+                Toast.makeText(requireContext(),
+                        esDelegadoSolo ? "Aún no tienes un equipo activo registrado como delegado"
+                                       : "No hay equipos activos registrados",
+                        Toast.LENGTH_LONG).show();
+                return;
+            }
             List<String> opciones = new ArrayList<>();
             opciones.add("Sin equipo");
             for (com.club.deportivo.model.Equipo eq : equipos) {
@@ -129,7 +157,7 @@ public class FormularioPersonaFragment extends Fragment {
                     })
                     .setNegativeButton(android.R.string.cancel, null)
                     .show();
-        }, null);
+        }, e -> Toast.makeText(requireContext(), R.string.error_generico, Toast.LENGTH_SHORT).show());
     }
 
     @Override
