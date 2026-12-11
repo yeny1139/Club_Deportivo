@@ -8,7 +8,7 @@ public final class DbContract {
 
     public static final String DB_NOMBRE = "club.db";
     /** Subir este número cuando cambie el esquema (ver DbHelper.onUpgrade). */
-    public static final int DB_VERSION = 2;
+    public static final int DB_VERSION = 3;
 
     private DbContract() { }
 
@@ -27,6 +27,7 @@ public final class DbContract {
         public static final String TELEFONO = "telefono";
         public static final String CORREO = "correo";
         public static final String CONSENTIMIENTO = "consentimiento_adulto";
+        public static final String ID_EQUIPO = "id_equipo";
         public static final String FECHA_REGISTRO = "fecha_registro";
 
         private PersonaT() { }
@@ -98,6 +99,7 @@ public final class DbContract {
             " telefono TEXT," +
             " correo TEXT," +
             " consentimiento_adulto INTEGER NOT NULL DEFAULT 0 CHECK (consentimiento_adulto IN (0,1))," +
+            " id_equipo INTEGER REFERENCES equipo(id_equipo) ON DELETE SET NULL," +
             " fecha_registro TEXT NOT NULL DEFAULT (datetime('now','localtime'))," +
             " CHECK (es_jugador = 1 OR es_delegado = 1)" +
             ")";

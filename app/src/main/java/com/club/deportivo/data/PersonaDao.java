@@ -23,10 +23,12 @@ import java.util.List;
  */
 public class PersonaDao {
 
-    /** Columnas de persona + indicador de acceso (LEFT JOIN con usuario). */
+    /** Columnas de persona + indicador de acceso (LEFT JOIN con usuario y equipo). */
     private static final String SELECT_BASE =
-            "SELECT p.*, (u.id IS NOT NULL) AS tiene_acceso " +
-            "FROM persona p LEFT JOIN usuario u ON u.persona_id = p.id ";
+            "SELECT p.*, (u.id IS NOT NULL) AS tiene_acceso, e.nombre AS nombre_equipo " +
+            "FROM persona p " +
+            "LEFT JOIN usuario u ON u.persona_id = p.id " +
+            "LEFT JOIN equipo e ON e.id_equipo = p.id_equipo ";
 
     private static final String ORDEN = " ORDER BY p.apellidos COLLATE NOCASE, p.nombre COLLATE NOCASE";
 
@@ -124,6 +126,15 @@ public class PersonaDao {
         return r;
     }
 
+    public List<Persona> listarJugadoresPorEquipo(long idEquipo) {
+        try {
+            String sql = SELECT_BASE + "WHERE p.es_jugador = 1 AND p.activo = 1 AND p.id_equipo = ?" + ORDEN;
+            return leerLista(helper.getReadableDatabase().rawQuery(sql, new String[]{String.valueOf(idEquipo)}));
+        } catch (android.database.sqlite.SQLiteException e) {
+            return new ArrayList<>();
+        }
+    }
+
     // ------------------------------------------------------------------ escritura
 
     public long insertar(Persona p) {
@@ -192,6 +203,12 @@ public class PersonaDao {
             v.putNull(PersonaT.CORREO);
         }
 
+        if (p.idEquipo != null && p.idEquipo != 0) {
+            v.put(PersonaT.ID_EQUIPO, p.idEquipo);
+        } else {
+            v.putNull(PersonaT.ID_EQUIPO);
+        }
+
         v.put(PersonaT.FOTO, p.foto);
         v.put(PersonaT.CONSENTIMIENTO, p.consentimientoAdulto ? 1 : 0);
         return v;
@@ -215,6 +232,8 @@ public class PersonaDao {
             int iCons = c.getColumnIndexOrThrow(PersonaT.CONSENTIMIENTO);
             int iReg = c.getColumnIndexOrThrow(PersonaT.FECHA_REGISTRO);
             int iAcceso = c.getColumnIndexOrThrow("tiene_acceso");
+            int iEqId = c.getColumnIndex(PersonaT.ID_EQUIPO);
+            int iNomEq = c.getColumnIndex("nombre_equipo");
 
             while (c.moveToNext()) {
                 Persona p = new Persona();
@@ -233,6 +252,8 @@ public class PersonaDao {
                 p.consentimientoAdulto = c.getInt(iCons) == 1;
                 p.fechaRegistro = c.getString(iReg);
                 p.tieneAcceso = c.getInt(iAcceso) == 1;
+                if (iEqId != -1 && !c.isNull(iEqId)) p.idEquipo = c.getInt(iEqId);
+                if (iNomEq != -1 && !c.isNull(iNomEq)) p.nombreEquipo = c.getString(iNomEq);
                 lista.add(p);
             }
         } finally {

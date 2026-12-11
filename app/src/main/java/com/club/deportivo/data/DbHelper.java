@@ -65,13 +65,11 @@ public class DbHelper extends SQLiteOpenHelper {
             db.execSQL(DbContract.SQL_CREAR_CAMPEONATO);
             db.execSQL(DbContract.SQL_CREAR_EQUIPO);
             db.execSQL(DbContract.SQL_CREAR_INSCRIPCION_EQUIPO);
-        } else {
-            db.execSQL("DROP TABLE IF EXISTS " + DbContract.InscripcionEquipoT.TABLA);
-            db.execSQL("DROP TABLE IF EXISTS " + DbContract.EquipoT.TABLA);
-            db.execSQL("DROP TABLE IF EXISTS " + DbContract.CampeonatoT.TABLA);
-            db.execSQL("DROP TABLE IF EXISTS " + UsuarioT.TABLA);
-            db.execSQL("DROP TABLE IF EXISTS " + PersonaT.TABLA);
-            onCreate(db);
+        }
+        if (oldVersion < 3) {
+            try {
+                db.execSQL("ALTER TABLE persona ADD COLUMN id_equipo INTEGER REFERENCES equipo(id_equipo) ON DELETE SET NULL");
+            } catch (Exception ignored) { }
         }
     }
 
@@ -80,10 +78,10 @@ public class DbHelper extends SQLiteOpenHelper {
     private void cargarDatosDePrueba(SQLiteDatabase db) {
         long p1 = insertarPersona(db, "45781236", "Carlos", "Ramírez Torres", "1998-03-14", true, false, "PORTERO", null, null, false);
         long p2 = insertarPersona(db, "47125896", "Luis", "Fernández Quispe", "2000-07-22", true, false, "DEFENSA", null, null, false);
-        insertarPersona(db, "48963214", "Miguel", "Castillo Rojas", "1999-11-05", true, false, "MEDIOCAMPISTA", null, null, false);
+        long p3 = insertarPersona(db, "48963214", "Miguel", "Castillo Rojas", "1999-11-05", true, false, "MEDIOCAMPISTA", null, null, false);
         // Menor de edad: la fecha se calcula para que siempre tenga 15 años
         String fechaMenor = java.time.LocalDate.now().minusYears(15).minusMonths(2).toString();
-        insertarPersona(db, "72365418", "Diego", "Huamán Flores", fechaMenor, true, false, "DELANTERO", null, null, true);
+        long p4 = insertarPersona(db, "72365418", "Diego", "Huamán Flores", fechaMenor, true, false, "DELANTERO", null, null, true);
         insertarPersona(db, "46325871", "Jorge", "Salazar Vega", "1997-09-30", true, false, "DEFENSA", null, null, false);
         long p6 = insertarPersona(db, "41236987", "Rosa", "Mendoza Paredes", "1985-05-12", false, true, null, "987654321", "rosa.mendoza@correo.pe", false);
         insertarPersona(db, "40125478", "Pedro", "Gutiérrez Lara", "1982-01-25", true, true, "MEDIOCAMPISTA", "912345678", "pedro.gutierrez@correo.pe", false);
@@ -97,7 +95,21 @@ public class DbHelper extends SQLiteOpenHelper {
         // Usuarios de prueba (no se les obliga a cambiar la clave para facilitar las pruebas)
         insertarUsuario(db, "delegado@club.pe", "Delegado123", Rol.DELEGADO, p6, false);
         insertarUsuario(db, "jugador@club.pe", "Jugador123", Rol.JUGADOR, p1, false);
-        // p2 queda sin acceso a propósito
+
+        // Crear equipo inicial con p6 (Rosa Mendoza) como delegada
+        ContentValues eq = new ContentValues();
+        eq.put(DbContract.EquipoT.DNI_DELEGADO, "41236987");
+        eq.put(DbContract.EquipoT.NOMBRE, "Los Halcones FC");
+        eq.put(DbContract.EquipoT.ESTADO, "ACTIVO");
+        long idEq = db.insert(DbContract.EquipoT.TABLA, null, eq);
+
+        if (idEq != -1) {
+            // Asignar jugadores p1, p2, p3, p4 al equipo inicial
+            ContentValues vEq = new ContentValues();
+            vEq.put(PersonaT.ID_EQUIPO, idEq);
+            db.update(PersonaT.TABLA, vEq, PersonaT.ID + " IN (?,?,?,?)",
+                    new String[]{String.valueOf(p1), String.valueOf(p2), String.valueOf(p3), String.valueOf(p4)});
+        }
     }
 
     /**

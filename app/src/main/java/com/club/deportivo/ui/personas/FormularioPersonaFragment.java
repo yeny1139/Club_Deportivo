@@ -29,6 +29,9 @@ import com.google.android.material.datepicker.CalendarConstraints;
 import com.google.android.material.datepicker.DateValidatorPointBackward;
 import com.google.android.material.datepicker.MaterialDatePicker;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Alta y edición de personas.
  * Sin argumento = nueva persona; con ARG_PERSONA_ID = edición.
@@ -83,6 +86,7 @@ public class FormularioPersonaFragment extends Fragment {
         b.cbJugador.setOnCheckedChangeListener((c, x) -> actualizarSecciones());
         b.cbDelegado.setOnCheckedChangeListener((c, x) -> actualizarSecciones());
         b.etFecha.setOnClickListener(v -> elegirFecha());
+        b.etEquipo.setOnClickListener(v -> elegirEquipo());
         b.btnFoto.setOnClickListener(v -> selectorFoto.mostrar());
         b.btnGuardar.setOnClickListener(v -> guardar());
         reconectarSelectorFecha();
@@ -92,10 +96,40 @@ public class FormularioPersonaFragment extends Fragment {
 
         if (personaId != 0) {
             cargar(savedInstanceState == null);
-        } else if (savedInstanceState == null && sesion.esDelegado()) {
+        } else if (sesion.esDelegado()) {
             b.cbJugador.setChecked(true);     // el delegado solo registra jugadores
+            b.cbDelegado.setChecked(false);
         }
         actualizarSecciones();
+    }
+
+    private Integer idEquipoSeleccionado = null;
+
+    private void elegirEquipo() {
+        com.club.deportivo.data.EquipoDao equipoDao = new com.club.deportivo.data.EquipoDao(requireContext());
+        AppExecutors.<List<com.club.deportivo.model.Equipo>>ejecutar(this, () -> equipoDao.listarActivos(), equipos -> {
+            List<String> opciones = new ArrayList<>();
+            opciones.add("Sin equipo");
+            for (com.club.deportivo.model.Equipo eq : equipos) {
+                opciones.add(eq.nombre);
+            }
+            String[] items = opciones.toArray(new String[0]);
+
+            new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                    .setTitle("Seleccionar Equipo")
+                    .setItems(items, (dialog, which) -> {
+                        if (which == 0) {
+                            idEquipoSeleccionado = null;
+                            b.etEquipo.setText("Sin equipo");
+                        } else {
+                            com.club.deportivo.model.Equipo eq = equipos.get(which - 1);
+                            idEquipoSeleccionado = eq.idEquipo;
+                            b.etEquipo.setText(eq.nombre);
+                        }
+                    })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+        }, null);
     }
 
     @Override
@@ -143,6 +177,8 @@ public class FormularioPersonaFragment extends Fragment {
         b.etCorreo.setText(p.correo);
         b.cbConsentimiento.setChecked(p.consentimientoAdulto);
         fotoRuta = p.foto;
+        idEquipoSeleccionado = p.idEquipo;
+        b.etEquipo.setText(p.nombreEquipo != null ? p.nombreEquipo : "Sin equipo");
         FotoUtils.cargar(b.ivFoto, fotoRuta, 192);
     }
 
@@ -271,6 +307,7 @@ public class FormularioPersonaFragment extends Fragment {
         p.telefono = texto(b.etTelefono.getText());
         p.correo = texto(b.etCorreo.getText());
         p.foto = fotoRuta;
+        p.idEquipo = p.esJugador ? idEquipoSeleccionado : null;
 
         View primerError = null;
 

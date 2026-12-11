@@ -63,10 +63,9 @@ public class ListaEquiposFragment extends Fragment {
     }
 
     private void alTocarEquipo(Equipo eq) {
-        if (!sesion.esAdmin() && !sesion.esDelegado()) return;
         Bundle args = new Bundle();
         args.putInt("idEquipo", eq.idEquipo);
-        NavHostFragment.findNavController(this).navigate(R.id.formularioEquipoFragment, args);
+        NavHostFragment.findNavController(this).navigate(R.id.detalleEquipoFragment, args);
     }
 
     @Override

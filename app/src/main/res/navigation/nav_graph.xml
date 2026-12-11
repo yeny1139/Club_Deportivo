@@ -79,4 +79,11 @@
         android:label="@string/equipo_nuevo">
         <argument android:name="idEquipo" app:argType="integer" android:defaultValue="0" />
     </fragment>
+
+    <fragment
+        android:id="@+id/detalleEquipoFragment"
+        android:name="com.club.deportivo.ui.equipos.DetalleEquipoFragment"
+        android:label="@string/equipos_titulo">
+        <argument android:name="idEquipo" app:argType="integer" />
+    </fragment>
 </navigation>

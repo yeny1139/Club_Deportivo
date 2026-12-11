@@ -21,10 +21,12 @@ public class Persona {
     public String telefono;
     public String correo;
     public boolean consentimientoAdulto;
+    public Integer idEquipo;
     public String fechaRegistro;
 
-    /** Dato calculado con LEFT JOIN: la persona tiene un usuario vinculado. */
+    /** Datos calculados con LEFT JOIN */
     public boolean tieneAcceso;
+    public String nombreEquipo;
 
     public String nombreCompleto() {
         return nombre + " " + apellidos;

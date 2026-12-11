@@ -96,7 +96,11 @@ public class PersonaAdapter extends RecyclerView.Adapter<PersonaAdapter.VH> {
             } else {
                 b.chipPosicionItem.setVisibility(View.GONE);
             }
-            b.tvSecundario.setText(ctx.getString(R.string.item_secundario, p.dni, p.edad()));
+            String secundario = ctx.getString(R.string.item_secundario, p.dni, p.edad());
+            if (p.nombreEquipo != null && !p.nombreEquipo.isEmpty()) {
+                secundario += " · " + p.nombreEquipo;
+            }
+            b.tvSecundario.setText(secundario);
 
             b.tvEstado.setText(p.activo ? R.string.estado_activo : R.string.estado_inactivo);
             b.tvEstado.setTextColor(ContextCompat.getColor(ctx,
