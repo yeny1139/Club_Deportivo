@@ -2,6 +2,7 @@ package com.club.deportivo.ui.campeonatos;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Toast;
@@ -18,6 +19,7 @@ import com.club.deportivo.data.InscripcionEquipoDao;
 import com.club.deportivo.databinding.FragmentDetalleCampeonatoBinding;
 import com.club.deportivo.model.Campeonato;
 import com.club.deportivo.model.Equipo;
+import com.club.deportivo.model.EstadoCampeonato;
 import com.club.deportivo.model.InscripcionEquipo;
 import com.club.deportivo.util.AppExecutors;
 import com.club.deportivo.util.SessionManager;
@@ -61,6 +63,7 @@ public class DetalleCampeonatoFragment extends Fragment {
         idCampeonato = requireArguments().getInt(ARG_CAMPEONATO_ID);
 
         b.toolbar.setNavigationOnClickListener(v -> NavHostFragment.findNavController(this).navigateUp());
+        b.toolbar.setOnMenuItemClickListener(this::alElegirMenu);
 
         adapter = new InscripcionAdapter(this::confirmarCancelarInscripcion);
         boolean puedeGestionar = sesion.esAdmin() || sesion.esDelegado();
@@ -71,6 +74,36 @@ public class DetalleCampeonatoFragment extends Fragment {
         b.btnInscribirEquipo.setOnClickListener(v -> mostrarDialogoInscribir());
 
         cargar();
+    }
+
+    private boolean alElegirMenu(MenuItem item) {
+        if (campeonato == null) return false;
+        if (item.getItemId() == R.id.action_editar) {
+            Bundle args = new Bundle();
+            args.putInt(FormularioCampeonatoFragment.ARG_CAMPEONATO_ID, idCampeonato);
+            NavHostFragment.findNavController(this).navigate(R.id.formularioCampeonatoFragment, args);
+            return true;
+        }
+        if (item.getItemId() == R.id.action_desactivar) {
+            confirmarCambiarEstado();
+            return true;
+        }
+        return false;
+    }
+
+    private void confirmarCambiarEstado() {
+        String[] opciones = new String[]{"EN_CURSO", "FINALIZADO", "CANCELADO", "PROGRAMADO"};
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Cambiar Estado del Campeonato")
+                .setItems(opciones, (dialog, which) -> {
+                    EstadoCampeonato nuevoEstado = EstadoCampeonato.desdeBd(opciones[which]);
+                    AppExecutors.ejecutar(this, () -> {
+                        campeonatoDao.cambiarEstado(idCampeonato, nuevoEstado);
+                        return true;
+                    }, ok -> cargar(), e -> Toast.makeText(requireContext(), R.string.error_generico, Toast.LENGTH_SHORT).show());
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     private void cargar() {
