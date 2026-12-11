@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ===================== Textos originales ===================== -->
+    <string name="app_name">Club Deportivo</string>
+    <string name="nav_inicio">Inicio</string>
+    <string name="nav_personas">Personas</string>
+    <string name="nav_usuarios">Usuarios</string>
+    <string name="nav_perfil">Perfil</string>
+    <string name="cd_volver">Volver</string>
+    <string name="cd_foto">Foto de la persona</string>
+    <string name="cd_escudo">Escudo del club</string>
+    <string name="login_titulo">Ingresar</string>
+    <string name="login_subtitulo">Usa el correo con el que se creó tu acceso</string>
+    <string name="hint_email">Correo electrónico</string>
+    <string name="hint_password">Contraseña</string>
+    <string name="btn_ingresar">Ingresar</string>
+    <string name="link_olvide">¿Olvidaste tu contraseña?</string>
+    <string name="error_cuenta_inactiva">Tu cuenta está inactiva. Contacta al administrador.</string>
+    <string name="error_credenciales">Correo o contraseña incorrectos.</string>
+    <string name="hint_buscar">Buscar nombre, apellidos o DNI</string>
+    <string name="tab_todos">Todos</string>
+    <string name="tab_jugadores">Jugadores</string>
+    <string name="tab_delegados">Delegados</string>
+    <string name="chip_activos">Activos</string>
+    <string name="chip_inactivos">Inactivos</string>
+    <string name="chip_posicion">Posición</string>
+    <string name="vacio_titulo">Aún no hay personas registradas</string>
+    <string name="vacio_accion">Agregar persona</string>
+    <string name="error_titulo">No pudimos cargar los datos</string>
+    <string name="reintentar">Reintentar</string>
+    <string name="cd_nueva_persona">Nueva persona</string>
+    <string name="detalle_titulo">Detalle de persona</string>
+    <string name="sec_datos">Datos personales</string>
+    <string name="lbl_dni">DNI</string>
+    <string name="lbl_nacimiento">Fecha de nacimiento</string>
+    <string name="lbl_edad">Edad</string>
+    <string name="sec_jugador">Jugador</string>
+    <string name="lbl_posicion">Posición habitual</string>
+    <string name="sec_delegado">Delegado</string>
+    <string name="lbl_telefono">Teléfono</string>
+    <!-- Unificado: antes "Correo" y "Email" convivían en la misma pantalla -->
+    <string name="lbl_correo">Correo</string>
+    <string name="btn_llamar">Llamar</string>
+    <string name="btn_whatsapp">WhatsApp</string>
+    <string name="btn_correo">Correo</string>
+    <string name="sec_acceso">Acceso a la app</string>
+    <string name="lbl_email">Correo de acceso</string>
+    <string name="lbl_rol">Rol</string>
+    <string name="lbl_estado">Estado</string>
+    <string name="btn_crear_acceso">Crear acceso</string>
+    <string name="sin_acceso_aviso">Esta persona aún no tiene acceso a la app.</string>
+    <string name="menu_editar">Editar</string>
+    <string name="menu_desactivar">Desactivar</string>
+    <string name="form_titulo_nueva">Nueva persona</string>
+    <string name="chk_jugador">Es jugador</string>
+    <string name="chk_delegado">Es delegado</string>
+    <string name="hint_dni">DNI</string>
+    <string name="hint_nombre">Nombre</string>
+    <string name="hint_apellidos">Apellidos</string>
+    <string name="hint_fecha">Fecha de nacimiento</string>
+    <string name="sw_activo">Activo</string>
+    <string name="pos_portero">Portero</string>
+    <string name="pos_defensa">Defensa</string>
+    <string name="pos_medio">Mediocampista</string>
+    <string name="pos_delantero">Delantero</string>
+    <string name="btn_foto">Cámara o galería</string>
+    <string name="hint_telefono">Teléfono</string>
+    <string name="chk_crear_acceso">Crear acceso a la app</string>
+    <string name="aviso_menor">La persona es menor de 18 años. Confirma el consentimiento de un adulto.</string>
+    <string name="btn_guardar">Guardar</string>
+    <string name="perfil_titulo">Mi perfil</string>
+    <string name="btn_cambiar_foto">Cambiar foto</string>
+    <string name="menu_cambiar_clave">Cambiar contraseña</string>
+    <string name="menu_cerrar_sesion">Cerrar sesión</string>
+    <string name="usuario_titulo_nuevo">Nuevo usuario</string>
+    <string name="hint_pass_inicial">Contraseña inicial</string>
+    <string name="helper_pass">Deberá cambiarla en el primer ingreso</string>
+    <string name="rol_admin">ADMIN</string>
+    <string name="rol_delegado">DELEGADO</string>
+    <string name="rol_jugador">JUGADOR</string>
+    <string name="sec_persona">Persona vinculada</string>
+    <string name="hint_buscar_persona">Buscar por DNI o nombre</string>
+    <string name="chip_sin_persona">Sin persona (cuenta técnica)</string>
+
+
+    <!-- ===================== Textos nuevos ===================== -->
+    <!-- Estados -->
+    <string name="estado_activo">Activo</string>
+    <string name="estado_inactivo">Inactivo</string>
+
+    <!-- Login y contraseña -->
+    <string name="olvide_mensaje">Por seguridad, la contraseña solo la puede restablecer el administrador del club. Contáctalo para que te asigne una nueva.</string>
+    <string name="aviso_clave_obligatoria">Por seguridad, debes cambiar la contraseña inicial antes de continuar.</string>
+    <string name="hint_clave_actual">Contraseña actual</string>
+    <string name="hint_clave_nueva">Nueva contraseña</string>
+    <string name="hint_clave_confirmar">Confirmar nueva contraseña</string>
+    <string name="helper_clave">Mínimo 8 caracteres, con letras y números</string>
+    <string name="clave_actualizada">Contraseña actualizada</string>
+    <string name="hint_pass_nueva_opcional">Nueva contraseña (opcional)</string>
+    <string name="helper_pass_opcional">Déjala vacía para mantener la actual. Si la cambias, deberá cambiarla en su próximo ingreso.</string>
+
+    <!-- Inicio -->
+    <string name="inicio_saludo">Hola, %1$s</string>
+    <string name="inicio_resumen">Resumen de personas activas</string>
+    <string name="inicio_jugadores">Jugadores</string>
+    <string name="inicio_delegados">Delegados</string>
+    <string name="inicio_menores">Menores de edad</string>
+    <string name="inicio_sin_acceso">Sin acceso a la app</string>
+    <string name="inicio_campeonatos_en_curso">Campeonatos en curso</string>
+    <string name="inicio_equipos_activos">Equipos activos</string>
+
+    <!-- Personas -->
+    <string name="pos_todas">Todas las posiciones</string>
+    <string name="item_secundario">DNI %1$s · %2$d años</string>
+    <string name="edad_anios">%1$d años</string>
+    <string name="cd_tiene_acceso">Tiene acceso a la app</string>
+    <string name="form_titulo_editar">Editar persona</string>
+    <string name="chk_consentimiento">Confirmo que un padre, madre o apoderado dio su consentimiento</string>
+    <string name="menu_activar">Activar</string>
+    <string name="confirmar_desactivar">%1$s quedará inactivo y, si tiene acceso a la app, no podrá ingresar. ¿Continuar?</string>
+    <string name="confirmar_activar">%1$s volverá a estar activo. Si tiene usuario, actívalo también desde Usuarios. ¿Continuar?</string>
+    <string name="foto_camara">Cámara</string>
+    <string name="foto_galeria">Galería</string>
+    <string name="foto_actualizada">Foto actualizada</string>
+
+    <!-- Usuarios -->
+    <string name="usuario_titulo_editar">Editar usuario</string>
+    <string name="usuarios_vacio">No hay usuarios registrados</string>
+    <string name="cd_nuevo_usuario">Nuevo usuario</string>
+    <string name="cuenta_tecnica">Cuenta técnica</string>
+    <string name="usuario_detalle">%1$s · %2$s</string>
+    <string name="persona_seleccionada">Seleccionada: %1$s</string>
+
+    <!-- Perfil -->
+    <string name="confirmar_cerrar_sesion">¿Deseas cerrar sesión?</string>
+
+    <!-- Mensajes generales -->
+    <string name="guardado_ok">Datos guardados</string>
+
+    <!-- Validaciones y errores -->
+    <string name="error_requerido">Este campo es obligatorio</string>
+    <string name="error_email">Ingresa un correo válido</string>
+    <string name="error_email_repetido">Ya existe un usuario con este correo</string>
+    <string name="error_dni">El DNI debe tener 8 dígitos</string>
+    <string name="error_dni_repetido">Ya existe una persona con este DNI</string>
+    <string name="error_fecha">Revisa la fecha de nacimiento</string>
+    <string name="error_telefono">Ingresa un teléfono válido (ej. 987654321)</string>
+    <string name="error_tipo_persona">Marca si la persona es jugador, delegado o ambos</string>
+    <string name="error_posicion">Elige la posición habitual del jugador</string>
+    <string name="error_consentimiento">Obligatorio para menores de edad</string>
+    <string name="error_clave_debil">Mínimo 8 caracteres, con al menos una letra y un número</string>
+    <string name="error_clave_igual">La nueva contraseña debe ser distinta de la actual</string>
+    <string name="error_clave_no_coincide">Las contraseñas no coinciden</string>
+    <string name="error_clave_actual">La contraseña actual no es correcta</string>
+    <string name="error_rol">Elige un rol</string>
+    <string name="error_cuenta_tecnica">Solo un ADMIN puede ser una cuenta sin persona vinculada</string>
+    <string name="error_persona_requerida">Elige la persona vinculada o marca \"Sin persona\"</string>
+    <string name="error_rol_jugador">La persona elegida no está registrada como jugador</string>
+    <string name="error_rol_delegado">La persona elegida no está registrada como delegado</string>
+    <string name="error_desactivar_propio">No puedes desactivar tu propia cuenta</string>
+    <string name="error_no_encontrado">El registro ya no existe</string>
+    <string name="error_sin_app">No hay una aplicación instalada para esta acción</string>
+    <string name="error_sin_camara">Este dispositivo no tiene una cámara disponible</string>
+    <string name="error_foto">No se pudo guardar la foto</string>
+    <string name="error_bd_titulo">Error en la base de datos</string>
+    <string name="error_generico">Ocurrió un error. Inténtalo de nuevo.</string>
+
+    <!-- Módulo Campeonatos y Equipos -->
+    <string name="nav_campeonatos">Campeonatos</string>
+    <string name="nav_equipos">Equipos</string>
+    <string name="campeonatos_titulo">Campeonatos</string>
+    <string name="campeonatos_vacio">No hay campeonatos registrados</string>
+    <string name="campeonato_nuevo">Nuevo Campeonato</string>
+    <string name="campeonato_editar">Editar Campeonato</string>
+    <string name="hint_denominacion">Denominación del campeonato</string>
+    <string name="hint_temporada">Temporada (ej. Apertura / Clausura)</string>
+    <string name="hint_anio">Año</string>
+    <string name="hint_puntos_victoria">Puntos por victoria</string>
+    <string name="hint_puntos_empate">Puntos por empate</string>
+    <string name="lbl_estado_campeonato">Estado del Campeonato</string>
+
+    <string name="equipos_titulo">Equipos</string>
+    <string name="equipos_vacio">No hay equipos registrados</string>
+    <string name="equipo_nuevo">Nuevo Equipo</string>
+    <string name="equipo_editar">Editar Equipo</string>
+    <string name="hint_nombre_equipo">Nombre del equipo</string>
+    <string name="hint_logotipo_url">URL del logotipo (opcional)</string>
+    <string name="lbl_delegado_equipo">Delegado representante</string>
+    <string name="hint_seleccionar_delegado">Seleccionar delegado</string>
+
+    <string name="inscripciones_titulo">Equipos Inscritos</string>
+    <string name="inscripciones_vacio">No hay equipos inscritos en este campeonato</string>
+    <string name="btn_inscribir_equipo">Inscribir equipo</string>
+    <string name="confirmar_cancelar_inscripcion">¿Deseas cancelar la inscripción de %1$s?</string>
+    <string name="error_equipo_existente">Ya existe un equipo con este nombre</string>
+    <string name="error_delegado_ocupado">Este delegado ya representa a otro equipo</string>
+    <string name="error_ya_inscrito">Este equipo ya está inscrito en el campeonato</string>
+    <string name="error_delegado_requerido">Selecciona un delegado para el equipo</string>
+</resources>
